@@ -70,6 +70,10 @@
 [data-theme="dark"] .btn-cancel:hover {
   background: #4B5563;
 }
+[data-theme="dark"] .auth-login-btn:hover {
+  background: #3B82F6;
+  border-color: #3B82F6;
+}
 
 [data-theme="dark"] .quadrant-section.drag-over {
   background: rgba(96,165,250,0.12);
@@ -1131,8 +1135,52 @@ html, body {
 }
 .btn-text:hover { text-decoration: underline; }
 
-#userStatusBar { display: none; }
-#userStatusBar.visible { display: flex !important; }
+/* 顶栏右侧区域 */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* 登录按钮 */
+.auth-login-btn {
+  padding: 8px 18px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 20px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  min-height: 36px;
+}
+.auth-login-btn:hover {
+  background: #2563EB;
+  border-color: #2563EB;
+}
+
+/* 登出按钮 */
+.auth-logout-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  min-height: 32px;
+}
+.auth-logout-btn:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
 </style>
 </head>
 <body>
@@ -1145,11 +1193,17 @@ html, body {
         <img src="logo.png" alt="Logo" class="header-logo" onerror="this.style.display='none'">
         番茄看板
       </h1>
-    <button id="headerLoginBtn" class="btn-text" style="display:none;">登录</button>
-    <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题" aria-label="切换深色/浅色主题">
-      <span class="theme-icon-light">☀️</span>
-      <span class="theme-icon-dark">🌙</span>
-    </button>
+    <div class="header-right">
+      <div id="authArea" style="display:none; align-items:center; gap:8px;">
+        <span id="authAreaName" style="font-size:0.85rem; font-weight:500;"></span>
+        <button type="button" class="auth-logout-btn" id="authAreaLogoutBtn">登出</button>
+      </div>
+      <button id="headerLoginBtn" class="auth-login-btn" style="display:none;">登录</button>
+      <button class="theme-toggle-btn" id="themeToggleBtn" title="切换主题" aria-label="切换深色/浅色主题">
+        <span class="theme-icon-light">☀️</span>
+        <span class="theme-icon-dark">🌙</span>
+      </button>
+    </div>
   </header>
 
   <!-- ==================== 移动端列标签 ==================== -->
@@ -1353,13 +1407,6 @@ html, body {
   </div>
 </div>
 
-<!-- ==================== 用户状态栏（页面顶部） ==================== -->
-<div id="userStatusBar" style="position:fixed; top:0; right:16px; z-index:500;
-     padding:8px 16px; background:var(--color-surface); border-radius:0 0 var(--radius-sm) var(--radius-sm);
-     box-shadow:var(--shadow); font-size:0.85rem; display:none; align-items:center; gap:12px;">
-  <span id="userStatusName"></span>
-  <button type="button" class="btn-text" id="userLogoutBtn" style="color:var(--color-danger);">登出</button>
-</div>
 
 <script>
 // ============================================================
@@ -1559,15 +1606,15 @@ const AuthUI = (() => {
   }
 
   function updateStatusBar() {
-    const bar = document.getElementById('userStatusBar');
-    const nameEl = document.getElementById('userStatusName');
+    const authArea = document.getElementById('authArea');
+    const nameEl = document.getElementById('authAreaName');
     const loginBtn = document.getElementById('headerLoginBtn');
     if (_user) {
       nameEl.textContent = _user.username;
-      bar.style.display = 'flex';
+      authArea.style.display = 'flex';
       if (loginBtn) loginBtn.style.display = 'none';
     } else {
-      bar.style.display = 'none';
+      authArea.style.display = 'none';
       if (loginBtn) loginBtn.style.display = '';
     }
   }
@@ -1580,7 +1627,7 @@ const AuthUI = (() => {
     });
     document.getElementById('authCancelBtn').addEventListener('click', hide);
     document.getElementById('authToggleMode').addEventListener('click', toggleMode);
-    document.getElementById('userLogoutBtn').addEventListener('click', logout);
+    document.getElementById('authAreaLogoutBtn').addEventListener('click', logout);
     document.getElementById('headerLoginBtn').addEventListener('click', show);
   }
 
