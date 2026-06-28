@@ -48,6 +48,26 @@ scp -r \
 
 > 不需要上传 `data/`、`node_modules/`、`docs/`、`.superpowers/` 目录。
 
+上传后在**服务器上**创建根级 `package.json`（1Panel 运行环境需要在项目根目录找到 `package.json`）：
+
+```bash
+cat > /opt/pomodoro-kanban/package.json << 'EOF'
+{
+  "name": "pomodoro-kanban",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "postinstall": "cd server && npm install"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+EOF
+```
+
+> **为什么需要这个文件**：应用源码中 `package.json` 在 `server/` 子目录，但 1Panel 运行环境会在项目根目录（`/opt/pomodoro-kanban`）执行 `npm install`。创建根级 `package.json` 后，`postinstall` 钩子会自动进入 `server/` 安装实际依赖。
+
 ## 3. 1Panel 创建 Node.js 运行环境
 
 1Panel → **「网站」** → **「运行环境」** 标签 → 点击 **「创建运行环境」**：
@@ -63,10 +83,10 @@ scp -r \
 
 ### 启动配置
 
-| 表单字段 | 值 |
-|---------|-----|
-| **启动命令** | 自定义：`node server/server.js` |
-| **安装命令** | `cd server && npm install` |
+| 表单字段 | 值 | 说明 |
+|---------|-----|------|
+| **启动命令** | 下拉选择 `start` | 自动读取 `package.json` 的 `scripts.start` |
+| **安装命令** | 留空 | `postinstall` 钩子会自动处理依赖安装 |
 
 ### 端口配置
 
