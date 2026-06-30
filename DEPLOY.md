@@ -6,11 +6,13 @@
 
 此应用通过子域名 `https://kanban.zelab.top/` 访问。
 
+> **部署方式选择**：采用 Docker Compose 而非 1Panel 运行环境。原因是 better-sqlite3 是 C++ 原生模块，编译期间 CPU 占用高，Docker Compose 提供完全隔离的构建环境，不会影响服务器上其他正在运行的服务。
+
 ## 1. 准备工作
 
 ### 1.1 服务器要求
 
-已安装 1Panel + OpenResty（详见根目录 `DEPLOY.md`）。
+已安装 1Panel + Docker + OpenResty（详见根目录 `DEPLOY.md`）。
 
 ### 1.2 DNS 配置
 
@@ -26,15 +28,20 @@
 
 | 环境 | 内部端口 | 宿主机端口 |
 |------|---------|-----------|
-| 容器内 | 3000 | 3005 |
+| 容器内 | 3000 | — |
+| 宿主机 | — | 3005 |
 
 > 不与现有端口（3000-3004）冲突，详见根目录 `DEPLOY.md`。
 
 ## 2. 上传项目文件
 
+### 2.1 创建目录
+
 ```bash
 mkdir -p /opt/pomodoro-kanban
 ```
+
+### 2.2 上传文件
 
 在本地项目根目录执行：
 
@@ -46,100 +53,140 @@ scp -r \
   root@<服务器IP>:/opt/pomodoro-kanban/
 ```
 
-> 不需要上传 `data/`、`node_modules/`、`docs/`、`.superpowers/` 目录。
+> 不需要上传 `data/`、`docs/`、`.superpowers/` 目录。
 
-上传后在**服务器上**创建根级 `package.json`（1Panel 运行环境需要在项目根目录找到 `package.json`）：
+## 3. 创建部署文件
+
+### 3.1 Dockerfile
+
+在服务器上创建 `/opt/pomodoro-kanban/Dockerfile`：
 
 ```bash
-cat > /opt/pomodoro-kanban/package.json << 'EOF'
-{
-  "name": "pomodoro-kanban",
-  "private": true,
-  "scripts": {
-    "start": "node server/server.js",
-    "postinstall": "cd server && npm install"
-  },
-  "engines": {
-    "node": ">=18"
-  }
-}
+cat > /opt/pomodoro-kanban/Dockerfile << 'DOCKERFILE_EOF'
+FROM node:22-alpine
+
+# better-sqlite3 编译依赖
+RUN apk add --no-cache python3 make g++
+
+WORKDIR /app
+
+# 保持与本地开发相同的目录结构：index.html 在根目录，server/ 在子目录
+COPY server/package.json server/package-lock.json ./server/
+RUN cd server && npm ci --omit=dev
+
+COPY server/ ./server/
+COPY index.html logo.png ./
+
+# 数据目录
+RUN mkdir -p /app/data
+
+EXPOSE 3000
+
+CMD ["node", "server/server.js"]
+DOCKERFILE_EOF
+```
+
+### 3.2 docker-compose.yml
+
+```bash
+cat > /opt/pomodoro-kanban/docker-compose.yml << 'COMPOSE_EOF'
+services:
+  kanban:
+    build: .
+    container_name: pomodoro-kanban
+    ports:
+      - "3005:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+    restart: unless-stopped
+COMPOSE_EOF
+```
+
+### 3.3 .dockerignore
+
+```bash
+cat > /opt/pomodoro-kanban/.dockerignore << 'EOF'
+node_modules
+data
+docs
+.superpowers
+graphify-out
+.git
+.gitignore
+*.md
 EOF
 ```
 
-> **为什么需要这个文件**：应用源码中 `package.json` 在 `server/` 子目录，但 1Panel 运行环境会在项目根目录（`/opt/pomodoro-kanban`）执行 `npm install`。创建根级 `package.json` 后，`postinstall` 钩子会自动进入 `server/` 安装实际依赖。
+### 3.4 .env
 
-## 3. 1Panel 创建 Node.js 运行环境
-
-1Panel → **「网站」** → **「运行环境」** 标签 → 点击 **「创建运行环境」**：
-
-### 基础配置
-
-| 表单字段 | 值 |
-|---------|-----|
-| **名称** | `kanban` |
-| **应用** | `Node.js` |
-| **版本** | `22` |
-| **源码目录** | `/opt/pomodoro-kanban` |
-
-### 启动配置
-
-| 表单字段 | 值 | 说明 |
-|---------|-----|------|
-| **启动命令** | 下拉选择 `start` | 自动读取 `package.json` 的 `scripts.start` |
-| **安装命令** | 留空 | `postinstall` 钩子会自动处理依赖安装 |
-
-### 端口配置
-
-| 表单字段 | 值 |
-|---------|-----|
-| **应用端口** | `3000` |
-| **外部映射端口** | `3005` |
-
-### 其他配置
-
-| 表单字段 | 值 |
-|---------|-----|
-| **包管理器** | `npm` |
-
-点击 **「确认」**，1Panel 自动拉取 Node.js 镜像、安装依赖、PM2 启动。
-
-> better-sqlite3 是 C++ 原生模块，首次 `npm install` 会在容器内编译。1Panel 的 Node.js 镜像已包含编译工具链（python3 + make + g++），无需额外配置。
-
-## 4. 配置环境变量
-
-1Panel → **「网站」** → **「运行环境」** → 点击 `kanban` → **「编辑」** → **「环境变量」**：
-
-| 变量名 | 值 |
-|--------|-----|
-| `JWT_SECRET` | `openssl rand -hex 64` 生成的值 |
-
-点击 **「保存」** → **「重启」** 使环境变量生效。
+```bash
+cd /opt/pomodoro-kanban
+echo "JWT_SECRET=$(openssl rand -hex 64)" > .env
+```
 
 > **JWT 密钥说明**：密钥变更会导致所有已登录用户 token 失效。
 
-## 5. 验证
+## 4. Docker Compose 部署
+
+### 4.1 方式一：通过 1Panel 面板部署（推荐）
+
+1. 1Panel → **「容器」** → **「编排」**
+2. 点击 **「创建编排」** 按钮
+3. 填写：
+
+| 配置项 | 值 |
+|--------|-----|
+| **名称** | `kanban` |
+| **路径** | `/opt/pomodoro-kanban` |
+
+4. 在编辑器中粘贴 `docker-compose.yml` 内容（3.2 节）
+5. 点击 **「保存」**
+6. 在编排列表中找到 `kanban`，点击 **「启动」**（▶ 按钮）
+
+> 1Panel 编排功能会自动读取路径下的 `.env` 文件。首次构建需要编译 better-sqlite3 原生模块，可能需要 1-2 分钟。
+
+### 4.2 方式二：命令行
+
+```bash
+cd /opt/pomodoro-kanban
+docker compose up -d --build
+```
+
+### 4.3 验证
 
 ```bash
 # 健康检查
 curl http://127.0.0.1:3005/api/health
 # 预期: {"status":"ok"}
 
-# 首页
+# 首页（静态文件）
 curl http://127.0.0.1:3005/
 # 预期: HTML 内容
 
-# 注册测试
+# 注册用户测试
 curl -X POST http://127.0.0.1:3005/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"test","password":"123456"}'
 # 预期: {"token":"...","user":{"id":"...","username":"test"}}
 ```
 
-查看日志：1Panel → 运行环境 → `kanban` → **「日志」** 标签。
+查看日志：
 
-## 6. OpenResty 反向代理配置
+```bash
+docker compose logs -f
+# 或
+docker logs pomodoro-kanban -f --tail 50
+```
+
+## 5. OpenResty 反向代理配置
+
+> 以下操作基于 1Panel v2 版本。
 
 本应用通过子域名 `https://kanban.zelab.top/` 访问。
+
+---
 
 ### 步骤 1：创建子域名网站
 
@@ -155,6 +202,8 @@ curl -X POST http://127.0.0.1:3005/api/auth/register \
 | 启用 HTTPS | 先不勾选（稍后申请证书） |
 
 5. 点击 **「确认」**
+
+---
 
 ### 步骤 2：调整 Nginx 配置（SSE 支持）
 
@@ -176,9 +225,9 @@ location /api/sse/events {
 }
 ```
 
-> **关键**：`/api/sse/events` 必须在 `/` **之前**，`proxy_buffering off` 是 SSE 工作的必要条件。
+> **关键**：`/api/sse/events` 必须在 `/` 之前，`proxy_buffering off` 是 SSE 工作的必要条件。
 
-点击 **「保存」**。
+3. 点击 **「保存」**。
 
 ### 验证
 
@@ -188,7 +237,7 @@ curl -H "Host: kanban.zelab.top" http://127.0.0.1/
 
 或在浏览器访问 `http://kanban.zelab.top/`。
 
-## 7. SSL 证书（HTTPS）
+## 6. SSL 证书（HTTPS）
 
 ### 申请证书
 
@@ -213,9 +262,9 @@ curl -H "Host: kanban.zelab.top" http://127.0.0.1/
 
 > 如果服务器已有泛域名证书（`*.zelab.top`），可直接使用，无需单独申请。
 
-## 8. 数据库备份
+## 7. 数据库备份
 
-SQLite 数据文件位于 `/opt/pomodoro-kanban/data/kanban.db`。
+SQLite 数据文件通过 Docker Volume 持久化在 `/opt/pomodoro-kanban/data/`。
 
 ### 定时备份（1Panel 计划任务）
 
@@ -245,25 +294,22 @@ echo "备份完成: kanban-$TIMESTAMP.db"
 ### 恢复
 
 ```bash
-# 先停止运行环境（1Panel → 运行环境 → kanban → 停止）
-cp /path/to/backup/kanban-XXXX.db /opt/pomodoro-kanban/data/kanban.db
-# 再启动运行环境
+cd /opt/pomodoro-kanban
+docker compose stop
+cp /path/to/backup/kanban-XXXX.db data/kanban.db
+docker compose start
 ```
 
-## 9. 更新部署
+## 8. 更新部署
 
 ```bash
-# 上传新代码后
-scp -r index.html server/ root@<IP>:/opt/pomodoro-kanban/
-
-# 在 1Panel 中重启运行环境
+cd /opt/pomodoro-kanban
+docker compose down && docker compose up -d --build
 ```
 
-1Panel → **「网站」** → **「运行环境」** → `kanban` → **「重启」**。
+或在 1Panel 编排面板：编排列表 → `kanban` → **「重新构建」**。
 
-> 重启时 1Panel 会自动重新执行安装命令（`cd server && npm install`），确保依赖同步。
-
-## 10. 验证清单
+## 9. 验证清单
 
 部署完成后验证：
 
@@ -278,16 +324,17 @@ scp -r index.html server/ root@<IP>:/opt/pomodoro-kanban/
 - [ ] 登出后恢复 localStorage 模式
 - [ ] HTTPS 证书生效，浏览器显示安全锁
 
-## 11. 故障排查
+## 10. 故障排查
 
-### 运行环境启动失败
+### 容器无法启动
 
-1Panel → 运行环境 → `kanban` → **「日志」** 查看错误。
+```bash
+docker compose logs kanban
+```
 
 常见原因：
-- `npm install` 失败（better-sqlite3 编译问题）→ 检查日志中是否有 `node-gyp` 错误。1Panel Node.js 镜像已内置编译工具，如仍失败，尝试在服务器手动执行 `cd /opt/pomodoro-kanban/server && npm install`
+- better-sqlite3 编译失败 → 检查 Dockerfile 中 `python3 make g++` 是否安装成功
 - 端口 3005 被占用：`ss -tlnp | grep 3005`
-- 环境变量 `JWT_SECRET` 未设置
 
 ### DNS 解析不生效
 
@@ -299,25 +346,29 @@ nslookup kanban.zelab.top
 
 ### 502 Bad Gateway
 
-- 检查运行环境状态是否为"运行中"
-- 检查反向代理地址为 `127.0.0.1:3005`
-- 检查 `/api/sse/events` location 块在 `/` location 块之前
+- 检查容器是否运行：`docker compose ps`
+- 检查 OpenResty 配置中 `proxy_pass` 端口为 `3005`
+- 检查 `/api/sse/events` location 块在 `/` location 块**之前**
 
 ### SSE 实时同步不工作
 
-- 确认 Nginx 中 `/api/sse/events` 设置了 `proxy_buffering off`
+- 确认 Nginx 配置中 `/api/sse/events` 设置了 `proxy_buffering off`
 - 确认 `proxy_read_timeout` 设置了较长时间（86400s）
-- 检查浏览器 Network 面板中 EventSource 连接状态
+- 检查容器日志中 SSE 连接
 
 ### 登录后数据不显示
 
-- 确认 `JWT_SECRET` 环境变量已设置且与注册时一致
+- 确认 `.env` 中 `JWT_SECRET` 已设置
 - 检查浏览器 Console 是否有 API 请求错误
 
 ## 附录：项目文件结构
 
 ```
 /opt/pomodoro-kanban/
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .env                  # JWT_SECRET
 ├── index.html            # 前端单文件应用
 ├── logo.png
 ├── server/
@@ -331,5 +382,5 @@ nslookup kanban.zelab.top
 │       ├── auth.js       # POST /api/auth/register, /login, GET /me
 │       └── tasks.js      # GET/POST/PUT/DELETE /api/tasks
 └── data/
-    └── kanban.db         # SQLite 数据库（自动创建）
+    └── kanban.db         # SQLite 数据库（Docker Volume）
 ```
