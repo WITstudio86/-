@@ -1,0 +1,11 @@
+services:
+  kanban:
+    build: .
+    container_name: pomodoro-kanban
+    ports:
+      - "3005:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+    restart: unless-stopped
