@@ -1,7 +1,4 @@
-FROM node:22-alpine
-
-# better-sqlite3 编译依赖
-RUN apk add --no-cache python3 make g++
+FROM node:22
 
 WORKDIR /app
 

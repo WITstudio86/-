@@ -307,7 +307,7 @@ html, body {
   transition: box-shadow var(--transition), opacity var(--transition), transform var(--transition);
   display: flex;
   gap: 10px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .task-card:active { cursor: grabbing; }
@@ -399,6 +399,243 @@ html, body {
 }
 
 /* ============================================================
+   子任务（卡片内）
+   ============================================================ */
+.subtask-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  cursor: pointer;
+  padding: 4px 0;
+  border-radius: 4px;
+  transition: background var(--transition);
+}
+
+.subtask-progress:hover {
+  background: rgba(0,0,0,0.04);
+}
+
+.subtask-progress-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.subtask-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.subtask-progress-text {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  min-width: 28px;
+  text-align: right;
+}
+
+.subtask-card-list {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 2px;
+}
+
+.subtask-card-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.subtask-card-item:hover {
+  background: rgba(0,0,0,0.04);
+}
+
+.subtask-card-item.done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.subtask-card-check {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   子任务（编辑弹窗内）
+   ============================================================ */
+.subtask-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.subtask-input-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: var(--color-bg);
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.subtask-input-row input:focus {
+  border-color: var(--color-primary);
+}
+
+.btn-add-subtask {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 1.1rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition), background var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.btn-add-subtask:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(59,130,246,0.05);
+}
+
+.subtask-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.subtask-empty {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  border: 1px solid transparent;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.subtask-item:hover {
+  border-color: var(--color-border);
+}
+
+.subtask-item.done {
+  opacity: 0.65;
+}
+
+.subtask-item.done .subtask-item-title {
+  text-decoration: line-through;
+}
+
+.subtask-item.dragging {
+  opacity: 0.4;
+}
+
+.subtask-item.subtask-drag-over {
+  border-color: var(--color-primary);
+  background: rgba(59,130,246,0.06);
+}
+
+.subtask-drag-handle {
+  color: var(--color-text-muted);
+  cursor: grab;
+  font-size: 1rem;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.subtask-drag-handle:active {
+  cursor: grabbing;
+}
+
+.subtask-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.subtask-item-title {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  min-width: 0;
+  word-break: break-word;
+}
+
+.subtask-edit-input {
+  width: 100%;
+  padding: 2px 6px;
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: var(--color-surface);
+  outline: none;
+}
+
+.subtask-delete-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color var(--transition), background var(--transition);
+}
+
+.subtask-delete-btn:hover {
+  color: var(--color-danger);
+  background: rgba(239,68,68,0.08);
+}
+
+/* ============================================================
    列拖拽悬停高亮
    ============================================================ */
 .kanban-column.drag-over {
@@ -420,11 +657,12 @@ html, body {
   top: -4px;
   left: 8px;
   right: 8px;
-  height: 2px;
+  height: 3px;
   background: var(--color-primary);
-  border-radius: 1px;
+  border-radius: 2px;
   z-index: 5;
   pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(59,130,246,0.25);
 }
 
 .task-card.drop-after::after {
@@ -433,11 +671,72 @@ html, body {
   bottom: -4px;
   left: 8px;
   right: 8px;
-  height: 2px;
+  height: 3px;
   background: var(--color-primary);
-  border-radius: 1px;
+  border-radius: 2px;
   z-index: 5;
   pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(59,130,246,0.25);
+}
+
+/* ============================================================
+   任务卡片右键菜单
+   ============================================================ */
+.card-context-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 160px;
+  padding: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xl);
+  display: none;
+}
+
+.card-context-menu.open {
+  display: block;
+}
+
+.card-context-menu .ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-family: var(--font-family);
+  text-align: left;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.card-context-menu .ctx-item:hover:not(:disabled) {
+  background: rgba(59,130,246,0.1);
+  color: var(--color-primary);
+}
+
+.card-context-menu .ctx-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.card-context-menu .ctx-item + .ctx-item {
+  margin-top: 2px;
+}
+
+[data-theme="dark"] .card-context-menu {
+  background: var(--color-surface);
+  border-color: #4B5563;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+
+[data-theme="dark"] .card-context-menu .ctx-item:hover:not(:disabled) {
+  background: rgba(96,165,250,0.15);
 }
 
 /* ============================================================
@@ -1181,6 +1480,248 @@ html, body {
   border-color: var(--color-danger);
   color: var(--color-danger);
 }
+
+/* ============================================================
+   看板切换器
+   ============================================================ */
+.board-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.board-switcher select {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-family: var(--font-family);
+  cursor: pointer;
+  min-height: 36px;
+  outline: none;
+}
+
+.board-switcher select:focus {
+  border-color: var(--color-primary);
+}
+
+/* 看板管理按钮 */
+.board-manage-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.board-manage-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* 分享链接区域 */
+.share-link-area {
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+
+.share-link-area label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+}
+
+.share-link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.share-link-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-family: monospace;
+  outline: none;
+  min-height: 36px;
+}
+
+.share-link-row input:focus {
+  border-color: var(--color-primary);
+}
+
+.btn-copy {
+  padding: 8px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition);
+}
+
+.btn-copy:hover {
+  background: #2563EB;
+}
+
+.btn-copy.copied {
+  background: #22C55E;
+  border-color: #22C55E;
+}
+
+/* 看板管理面板中的操作按钮 */
+.board-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-close-board {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-close-board:hover {
+  border-color: #F59E0B;
+  color: #F59E0B;
+}
+
+.btn-delete-board {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-delete-board:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* 访客信息栏 */
+.visitor-bar {
+  padding: 8px 20px;
+  background: rgba(59,130,246,0.08);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.visitor-bar .visitor-name {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.visitor-bar button {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-decoration: underline;
+}
+
+/* 迁移任务选择弹窗 */
+.migration-task-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 12px 0;
+}
+
+.migration-task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.migration-task-item:hover {
+  background: var(--color-bg);
+}
+
+.migration-task-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.migration-task-item .migration-task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.migration-task-item .migration-task-title {
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.migration-task-item .migration-task-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.migration-column-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: 8px 12px 4px;
+  margin-top: 4px;
+}
+
+.migration-select-all {
+  padding: 8px 12px;
+  font-size: 0.8rem;
+}
+
+.migration-select-all label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+
+.migration-select-all input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
 </style>
 </head>
 <body>
@@ -1194,6 +1735,10 @@ html, body {
         番茄看板
       </h1>
     <div class="header-right">
+      <div class="board-switcher" id="boardSwitcher" style="display:none;">
+        <select id="boardSelect" title="切换看板"></select>
+        <button class="board-manage-btn" id="boardManageBtn" title="管理开放看板" style="display:none;">⚙️</button>
+      </div>
       <div id="authArea" style="display:none; align-items:center; gap:8px;">
         <span id="authAreaName" style="font-size:0.85rem; font-weight:500;"></span>
         <button type="button" class="auth-logout-btn" id="authAreaLogoutBtn">登出</button>
@@ -1205,6 +1750,12 @@ html, body {
       </button>
     </div>
   </header>
+
+  <!-- 访客信息栏（公开看板访问者） -->
+  <div class="visitor-bar" id="visitorBar" style="display:none;">
+    <span>你正在以 <span class="visitor-name" id="visitorBarName"></span> 的身份访问</span>
+    <button id="visitorChangeNameBtn">切换名字</button>
+  </div>
 
   <!-- ==================== 移动端列标签 ==================== -->
   <nav class="column-tabs" id="columnTabs">
@@ -1281,6 +1832,15 @@ html, body {
         <label for="taskFormDesc">任务描述</label>
         <textarea id="taskFormDesc" rows="3" maxlength="500"
                   placeholder="请输入任务描述（可选）"></textarea>
+      </div>
+      <div class="form-group" id="subtaskGroup">
+        <label>子任务</label>
+        <div class="subtask-input-row">
+          <input type="text" id="subtaskInput" maxlength="200"
+                 placeholder="添加子任务，回车确认">
+          <button type="button" class="btn btn-add-subtask" id="addSubtaskBtn">+</button>
+        </div>
+        <div class="subtask-list" id="subtaskList"></div>
       </div>
       <div class="form-group" id="quadrantGroup" style="display:none;">
         <label>四象限分类</label>
@@ -1369,6 +1929,12 @@ html, body {
   </div>
 </div>
 
+<!-- ==================== 任务卡片右键菜单 ==================== -->
+<div class="card-context-menu" id="cardContextMenu" role="menu" aria-hidden="true">
+  <button type="button" class="ctx-item" data-action="toggle-expand" role="menuitem">展开子任务</button>
+  <button type="button" class="ctx-item" data-action="copy" role="menuitem">复制任务</button>
+</div>
+
 <!-- ==================== 认证模态框 ==================== -->
 <div class="modal-backdrop" id="authModalBackdrop">
   <div class="modal" id="authModal">
@@ -1403,6 +1969,53 @@ html, body {
     <div class="modal-actions">
       <button type="button" class="btn btn-cancel" id="migrationSkipBtn">跳过</button>
       <button type="button" class="btn btn-save" id="migrationImportBtn">导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 访客名字设置模态框 ==================== -->
+<div class="modal-backdrop" id="visitorModalBackdrop">
+  <div class="modal modal-small" id="visitorModal">
+    <h3>设置你的名字</h3>
+    <p style="font-size:0.85rem;color:var(--color-text-secondary);">请输入一个名字，其他协作者可以看到谁做了什么操作。</p>
+    <form id="visitorForm" autocomplete="off">
+      <div class="form-group">
+        <input type="text" id="visitorNameInput" required maxlength="30" placeholder="请输入你的名字" style="width:100%;">
+      </div>
+      <div id="visitorError" style="color:var(--color-danger);font-size:0.85rem;display:none;"></div>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-save" id="visitorConfirmBtn">确认</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== 看板管理面板模态框 ==================== -->
+<div class="modal-backdrop" id="boardManageModalBackdrop">
+  <div class="modal" id="boardManageModal">
+    <h3>⚙️ 开放看板管理</h3>
+    <div id="boardManageContent"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-cancel" id="boardManageCloseBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 关闭看板 — 任务迁移选择弹窗 ==================== -->
+<div class="modal-backdrop" id="boardCloseModalBackdrop">
+  <div class="modal" id="boardCloseModal">
+    <h3>关闭开放看板</h3>
+    <p style="font-size:0.85rem;color:var(--color-text-secondary);">
+      关闭后分享链接将失效。你可以选择将部分任务迁移到你的私有看板。
+    </p>
+    <div class="migration-select-all">
+      <label><input type="checkbox" id="migrationSelectAll" checked> 全选 / 取消全选</label>
+    </div>
+    <div class="migration-task-list" id="migrationTaskList"></div>
+    <div id="boardCloseError" style="color:var(--color-danger);font-size:0.85rem;display:none;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-cancel" id="boardCloseCancelBtn">取消</button>
+      <button type="button" class="btn btn-save" id="boardCloseConfirmBtn">迁移选中任务并关闭</button>
     </div>
   </div>
 </div>
@@ -1457,19 +2070,33 @@ const TOUCH_MOVE_THRESHOLD = 10; // 触控移动阈值（超过此值取消长�
 const ApiClient = (() => {
   const BASE = '';  // 同源部署
   let _token = null;
+  let _visitorName = null;
+  let _basePath = '';  // 公开模式下设置路径前缀
 
   function setToken(t) { _token = t; }
   function clearToken() { _token = null; }
   function getToken() { return _token; }
+  function setVisitorName(n) { _visitorName = n; }
+  function getVisitorName() { return _visitorName; }
+  function setBasePath(p) { _basePath = p; }
+  function getBasePath() { return _basePath; }
+
+  function isPublicMode() { return !_token && !!_visitorName; }
 
   async function request(method, path, body) {
     const headers = { 'Content-Type': 'application/json' };
-    if (_token) headers['Authorization'] = `Bearer ${_token}`;
+    if (_token) {
+      headers['Authorization'] = `Bearer ${_token}`;
+    }
+    if (_visitorName) {
+      headers['X-Visitor-Name'] = encodeURIComponent(_visitorName);
+    }
 
     const opts = { method, headers };
     if (body) opts.body = JSON.stringify(body);
 
-    const res = await fetch(BASE + path, opts);
+    const fullPath = _basePath + path;
+    const res = await fetch(BASE + fullPath, opts);
     const data = await res.json();
 
     if (!res.ok) {
@@ -1486,6 +2113,9 @@ const ApiClient = (() => {
 
   return {
     setToken, clearToken, getToken,
+    setVisitorName, getVisitorName,
+    setBasePath, getBasePath,
+    isPublicMode,
     get:    (path)            => request('GET', path),
     post:   (path, body)      => request('POST', path, body),
     put:    (path, body)      => request('PUT', path, body),
@@ -1609,13 +2239,16 @@ const AuthUI = (() => {
     const authArea = document.getElementById('authArea');
     const nameEl = document.getElementById('authAreaName');
     const loginBtn = document.getElementById('headerLoginBtn');
+    const switcher = document.getElementById('boardSwitcher');
     if (_user) {
       nameEl.textContent = _user.username;
       authArea.style.display = 'flex';
       if (loginBtn) loginBtn.style.display = 'none';
+      if (switcher) switcher.style.display = 'flex';
     } else {
       authArea.style.display = 'none';
       if (loginBtn) loginBtn.style.display = '';
+      if (switcher) switcher.style.display = 'none';
     }
   }
 
@@ -1694,9 +2327,14 @@ const Store = (() => {
   let _tasks = [];
   let _debounceTimer = null;
   let _useServer = false;
+  let _currentBoardId = null;
 
   /** 是否处于服务器模式 */
   function isServerMode() { return _useServer; }
+
+  /** 获取/设置当前看板 ID */
+  function getCurrentBoardId() { return _currentBoardId; }
+  function setCurrentBoardId(id) { _currentBoardId = id; }
 
   /** 显式启用服务器模式（由 Sync 模块在建立 SSE 连接后调用） */
   function useServerMode() { _useServer = true; }
@@ -1704,6 +2342,7 @@ const Store = (() => {
   /** 初始化：从 localStorage 加载任务数据（未登录模式） */
   function initLocal() {
     _useServer = false;
+    _currentBoardId = null;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       _tasks = raw ? JSON.parse(raw) : [];
@@ -1716,19 +2355,38 @@ const Store = (() => {
   }
 
   /** 切换到服务器模式并从服务器加载任务 */
-  async function loadFromServer() {
+  async function loadFromServer(boardId) {
     try {
-      const data = await ApiClient.get('/api/tasks');
+      const bid = boardId || _currentBoardId;
+      const query = bid ? `?board_id=${encodeURIComponent(bid)}` : '';
+      const data = await ApiClient.get(`/api/tasks${query}`);
       _tasks = (data.tasks || []).map(t => normalizeTask({
         ...t,
         order: t.order  // API 已返回 order 字段
       }));
       _useServer = true;
+      if (boardId) _currentBoardId = boardId;
       return _tasks;
     } catch (_err) {
       console.error('从服务器加载任务失败:', _err);
       _useServer = false;
       return _tasks;
+    }
+  }
+
+  /** 公开模式下加载看板任务，返回 { board, error } */
+  async function loadPublicBoard(shareToken) {
+    try {
+      const data = await ApiClient.get(`/api/public/board/${shareToken}`);
+      _tasks = (data.tasks || []).map(t => normalizeTask({
+        ...t,
+        order: t.order
+      }));
+      _currentBoardId = data.board ? data.board.id : null;
+      return { board: data.board, error: null };
+    } catch (err) {
+      console.error('加载公开看板失败:', err);
+      return { board: null, error: err.message || '加载失败' };
     }
   }
 
@@ -1743,7 +2401,9 @@ const Store = (() => {
       order:       typeof t.order === 'number' ? t.order : 0,
       createdAt:   t.createdAt   || new Date().toISOString(),
       completedAt: t.completedAt || null,
-      quadrant:    t.quadrant    || null   // 'q1'|'q2'|'q3'|'q4'|null
+      quadrant:    t.quadrant    || 'q4',   // 默认不重要不紧急
+      subtasks:    Array.isArray(t.subtasks) ? t.subtasks : [],
+      visitorName: t.visitorName || ''
     };
   }
 
@@ -1765,15 +2425,31 @@ const Store = (() => {
     return _tasks.filter(t => t.column !== 'completed');
   }
 
-  /** 添加任务 */
+  /** 构建请求体（附加 board_id） */
+  function withBoardId(body) {
+    if (_currentBoardId && !body.board_id) {
+      return { ...body, board_id: _currentBoardId };
+    }
+    return body;
+  }
+
+  /** 添加任务，返回规范化后的任务对象 */
   async function add(task) {
     if (_useServer) {
-      const data = await ApiClient.post('/api/tasks', task);
-      _tasks.push(normalizeTask(data.task));
-      return;
+      const data = await ApiClient.post('/api/tasks', withBoardId(task));
+      const normalized = normalizeTask(data.task);
+      _tasks.push(normalized);
+      return normalized;
+    }
+    if (ApiClient.isPublicMode()) {
+      const data = await ApiClient.post('/tasks', withBoardId(task));
+      const normalized = normalizeTask(data.task);
+      _tasks.push(normalized);
+      return normalized;
     }
     // 原有的 localStorage add 逻辑
     const colTasks = getByColumn(task.column);
+    const preferredOrder = typeof task.order === 'number' ? task.order : null;
     task.order = colTasks.length > 0
       ? Math.max(...colTasks.map(t => t.order)) + 1
       : 0;
@@ -1783,14 +2459,25 @@ const Store = (() => {
       normalized.completedAt = new Date().toISOString();
     }
     _tasks.push(normalized);
+    // 若指定了插入位置，本地重排到该位置
+    if (preferredOrder !== null && preferredOrder !== normalized.order) {
+      applyMoveLocally(normalized.id, normalized.column, preferredOrder);
+    }
     scheduleSave();
+    return getById(normalized.id) || normalized;
   }
 
   /** 更新任务字段 */
   async function update(taskId, updates) {
     if (_useServer) {
-      await ApiClient.put(`/api/tasks/${taskId}`, updates);
+      await ApiClient.put(`/api/tasks/${taskId}`, withBoardId(updates));
       // SSE 会推送更新，这里乐观更新
+      const task = getById(taskId);
+      if (task) Object.assign(task, updates);
+      return;
+    }
+    if (ApiClient.isPublicMode()) {
+      await ApiClient.put(`/tasks/${taskId}`, updates);
       const task = getById(taskId);
       if (task) Object.assign(task, updates);
       return;
@@ -1805,13 +2492,53 @@ const Store = (() => {
   /** 删除任务 */
   async function remove(taskId) {
     if (_useServer) {
-      await ApiClient.del(`/api/tasks/${taskId}`);
+      const query = _currentBoardId ? `?board_id=${encodeURIComponent(_currentBoardId)}` : '';
+      await ApiClient.del(`/api/tasks/${taskId}${query}`);
       _tasks = _tasks.filter(t => t.id !== taskId);
       return;
     }
+    // 公开模式不允许删除
+    if (ApiClient.isPublicMode()) return;
     // 原有的 localStorage remove 逻辑
     _tasks = _tasks.filter(t => t.id !== taskId);
     scheduleSave();
+  }
+
+  /**
+   * 本地重排：把任务插入目标列指定位置并重写 order
+   * @returns {{ task: object, sourceCol: string }|null}
+   */
+  function applyMoveLocally(taskId, targetCol, targetIndex) {
+    const task = getById(taskId);
+    if (!task) return null;
+    const sourceCol = task.column;
+
+    task.column = targetCol;
+
+    if (targetCol === 'completed' && sourceCol !== 'completed') {
+      task.completedAt = new Date().toISOString();
+    } else if (targetCol !== 'completed') {
+      task.completedAt = null;
+    }
+
+    let targetTasks = _tasks
+      .filter(t => t.column === targetCol && t.id !== taskId)
+      .sort((a, b) => a.order - b.order);
+
+    let idx = typeof targetIndex === 'number' ? targetIndex : targetTasks.length;
+    if (idx < 0) idx = 0;
+    if (idx > targetTasks.length) idx = targetTasks.length;
+    targetTasks.splice(idx, 0, task);
+    targetTasks.forEach((t, i) => { t.order = i; });
+
+    if (sourceCol !== targetCol) {
+      const sourceTasks = _tasks
+        .filter(t => t.column === sourceCol)
+        .sort((a, b) => a.order - b.order);
+      sourceTasks.forEach((t, i) => { t.order = i; });
+    }
+
+    return { task, sourceCol, order: task.order };
   }
 
   /**
@@ -1821,59 +2548,39 @@ const Store = (() => {
    * @param {number} targetIndex 目标列中的插入位置
    */
   async function move(taskId, targetCol, targetIndex) {
+    // 先乐观本地重排，保证拖拽后立刻可见正确顺序
+    const result = applyMoveLocally(taskId, targetCol, targetIndex);
+    if (!result) return;
+
     if (_useServer) {
-      await ApiClient.put(`/api/tasks/${taskId}/move`, { column: targetCol, sort_order: targetIndex });
-      // SSE 会推送更新，这里乐观更新
-      const task = getById(taskId);
-      if (!task) return;
-      task.column = targetCol;
-      if (targetCol === 'completed' && !task.completedAt) {
-        task.completedAt = new Date().toISOString();
-      } else if (targetCol !== 'completed') {
-        task.completedAt = null;
+      try {
+        await ApiClient.put(`/api/tasks/${taskId}/move`, withBoardId({
+          column: targetCol,
+          sort_order: result.order
+        }));
+      } catch (err) {
+        console.error('移动任务失败:', err);
       }
       return;
     }
-    // 原有的 localStorage move 逻辑（保持不变）
-    const task = getById(taskId);
-    if (!task) return;
-    const sourceCol = task.column;
-
-    // 更改所属列
-    task.column = targetCol;
-
-    // Stamp completedAt when moving to completed, clear when moving out
-    if (targetCol === 'completed' && sourceCol !== 'completed') {
-      task.completedAt = new Date().toISOString();
-    } else if (targetCol !== 'completed') {
-      task.completedAt = null;
+    if (ApiClient.isPublicMode()) {
+      try {
+        await ApiClient.put(`/tasks/${taskId}/move`, {
+          column: targetCol,
+          sort_order: result.order
+        });
+      } catch (err) {
+        console.error('移动任务失败:', err);
+      }
+      return;
     }
-
-    // 获取目标列的任务列表（排除当前任务）
-    let targetTasks = _tasks
-      .filter(t => t.column === targetCol && t.id !== taskId)
-      .sort((a, b) => a.order - b.order);
-
-    // 在目标位置插入
-    targetTasks.splice(targetIndex, 0, task);
-
-    // 重新分配目标列所有任务的 order
-    targetTasks.forEach((t, i) => { t.order = i; });
-
-    // 如果移动到不同列，重新分配源列 order
-    if (sourceCol !== targetCol) {
-      const sourceTasks = _tasks
-        .filter(t => t.column === sourceCol)
-        .sort((a, b) => a.order - b.order);
-      sourceTasks.forEach((t, i) => { t.order = i; });
-    }
-
     scheduleSave();
   }
 
   /** 防抖写入 localStorage（服务器模式下跳过） */
   function scheduleSave() {
     if (_useServer) return; // 服务器模式通过 API 即时保存
+    if (ApiClient.isPublicMode()) return;
     clearTimeout(_debounceTimer);
     _debounceTimer = setTimeout(() => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(_tasks));
@@ -1883,6 +2590,7 @@ const Store = (() => {
   /** 立即写入 localStorage（用于页面关闭前） */
   function flushSave() {
     if (_useServer) return;
+    if (ApiClient.isPublicMode()) return;
     clearTimeout(_debounceTimer);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(_tasks));
   }
@@ -1903,7 +2611,6 @@ const Store = (() => {
 
   /** 应用服务器推送的变更事件（SSE） */
   function applyServerEvent(event) {
-    if (!_useServer) return;
     const { action, task } = event;
 
     switch (action) {
@@ -1912,13 +2619,31 @@ const Store = (() => {
           _tasks.push(normalizeTask(task));
         }
         break;
-      case 'update':
-      case 'move': {
+      case 'update': {
         const idx = _tasks.findIndex(t => t.id === task.id);
         if (idx !== -1) {
           _tasks[idx] = normalizeTask(task);
         } else {
           _tasks.push(normalizeTask(task));
+        }
+        break;
+      }
+      case 'move': {
+        // 用服务端给出的 column + order 做完整列内重排，避免仅更新单条导致顺序错乱
+        const normalized = normalizeTask(task);
+        if (!getById(task.id)) {
+          _tasks.push(normalized);
+        }
+        applyMoveLocally(task.id, normalized.column, normalized.order);
+        const moved = getById(task.id);
+        if (moved) {
+          moved.completedAt = normalized.completedAt;
+          moved.title = normalized.title;
+          moved.description = normalized.description;
+          moved.color = normalized.color;
+          moved.quadrant = normalized.quadrant;
+          moved.subtasks = normalized.subtasks;
+          moved.visitorName = normalized.visitorName;
         }
         break;
       }
@@ -1930,7 +2655,9 @@ const Store = (() => {
   }
 
   return {
-    init: initLocal, useServerMode, loadFromServer, isServerMode, applyServerEvent,
+    init: initLocal, useServerMode, loadFromServer, loadPublicBoard,
+    isServerMode, applyServerEvent,
+    getCurrentBoardId, setCurrentBoardId,
     getAll, getByColumn, getById, getActiveTasks,
     add, update, remove, move,
     flushSave, purgeExpired
@@ -1952,7 +2679,11 @@ const Sync = (() => {
 
     disconnect(); // 确保没有重复连接
 
-    _eventSource = new EventSource(`/api/sse/events?token=${encodeURIComponent(token)}`);
+    const boardId = Store.getCurrentBoardId();
+    let url = `/api/sse/events?token=${encodeURIComponent(token)}`;
+    if (boardId) url += `&boardId=${encodeURIComponent(boardId)}`;
+
+    _eventSource = new EventSource(url);
 
     _eventSource.addEventListener('message', (e) => {
       try {
@@ -1980,6 +2711,28 @@ const Sync = (() => {
     });
   }
 
+  /** 公共 SSE 连接（开放看板） */
+  function connectPublic(shareToken) {
+    disconnect();
+
+    _eventSource = new EventSource(`/api/sse/public/${encodeURIComponent(shareToken)}`);
+
+    _eventSource.addEventListener('message', (e) => {
+      try {
+        const event = JSON.parse(e.data);
+        if (event.type === 'connected') return;
+
+        if (event.type === 'task-change') {
+          Store.applyServerEvent(event);
+          Kanban.renderAll();
+          if (typeof renderTimerTaskList === 'function') renderTimerTaskList();
+        }
+      } catch (_err) {
+        // 忽略解析错误
+      }
+    });
+  }
+
   function disconnect() {
     if (_eventSource) {
       _eventSource.close();
@@ -1987,13 +2740,289 @@ const Sync = (() => {
     }
   }
 
-  return { connect, disconnect };
+  return { connect, disconnect, connectPublic };
 })();
 
 // ============================================================
-// 音频模块 (Beeper)
-// 使用 Web Audio API 生成提示音
+// 看板管理模块 (BoardManager)
+// 看板 CRUD、切换、开放看板管理
 // ============================================================
+const BoardManager = (() => {
+  let _boards = [];
+  let _openBoard = null;
+
+  /** 加载用户所有看板 */
+  async function loadBoards() {
+    try {
+      const data = await ApiClient.get('/api/boards');
+      _boards = data.boards || [];
+      _openBoard = _boards.find(b => b.type === 'open') || null;
+      return _boards;
+    } catch (_err) {
+      console.error('加载看板列表失败:', _err);
+      return [];
+    }
+  }
+
+  function getOpenBoard() { return _openBoard; }
+
+  /** 获取私有看板 */
+  function getPrivateBoard() {
+    return _boards.find(b => b.type === 'private') || null;
+  }
+
+  /** 初始化看板切换器 UI */
+  function initSwitcher() {
+    const select = document.getElementById('boardSelect');
+    const manageBtn = document.getElementById('boardManageBtn');
+    select.innerHTML = '';
+
+    _boards.forEach(b => {
+      const option = document.createElement('option');
+      option.value = b.id;
+      const label = b.type === 'open' ? `📋 ${b.name}` : `🔒 ${b.name}`;
+      const status = b.type === 'open' ? (b.is_active ? '' : ' [已关闭]') : '';
+      option.textContent = label + status;
+      select.appendChild(option);
+    });
+
+    // 如果没有开放看板，添加"创建开放看板"选项
+    if (!_openBoard) {
+      const createOpt = document.createElement('option');
+      createOpt.value = '__create_open__';
+      createOpt.textContent = '+ 创建开放看板';
+      createOpt.style.color = 'var(--color-primary)';
+      select.appendChild(createOpt);
+    }
+
+    // 如果已有 open 看板，选中当前看板；否则选私有看板
+    const currentId = Store.getCurrentBoardId();
+    if (currentId && _boards.find(b => b.id === currentId)) {
+      select.value = currentId;
+    }
+
+    // 显示/隐藏管理按钮
+    if (manageBtn) {
+      const selectedBoard = _boards.find(b => b.id === select.value);
+      manageBtn.style.display = (selectedBoard && selectedBoard.type === 'open') ? '' : 'none';
+    }
+  }
+
+  /** 切换到指定看板 */
+  async function switchBoard(boardId) {
+    const board = _boards.find(b => b.id === boardId);
+    if (!board) return;
+
+    Store.setCurrentBoardId(boardId);
+    await Store.loadFromServer(boardId);
+    Kanban.renderAll();
+    if (typeof renderTimerTaskList === 'function') renderTimerTaskList();
+    Sync.connect(); // 重新连接 SSE（带新的 boardId）
+
+    // 更新管理按钮显示
+    const manageBtn = document.getElementById('boardManageBtn');
+    if (manageBtn) {
+      manageBtn.style.display = (board.type === 'open') ? '' : 'none';
+    }
+  }
+
+  /** 创建开放看板 */
+  async function createOpenBoard() {
+    try {
+      const data = await ApiClient.post('/api/boards', { name: '开放看板' });
+      _openBoard = data.board;
+      await loadBoards();
+      initSwitcher();
+
+      // 自动切换到新创建的开放看板
+      document.getElementById('boardSelect').value = _openBoard.id;
+      await switchBoard(_openBoard.id);
+      return _openBoard;
+    } catch (err) {
+      alert(err.message);
+      return null;
+    }
+  }
+
+  /** 显示看板管理面板 */
+  function showManagePanel() {
+    if (!_openBoard) return;
+
+    const content = document.getElementById('boardManageContent');
+    const shareUrl = `${window.location.origin}/board/${_openBoard.share_token}`;
+
+    content.innerHTML = `
+      <div class="share-link-area">
+        <label>🔗 分享链接（任何人可通过此链接访问和编辑）</label>
+        <div class="share-link-row">
+          <input type="text" id="shareLinkInput" value="${shareUrl}" readonly>
+          <button class="btn-copy" id="shareCopyBtn" onclick="BoardManager.copyShareLink()">复制</button>
+        </div>
+      </div>
+      <div class="board-actions">
+        ${_openBoard.is_active ? `<button class="btn-close-board" id="boardCloseBtn">🔒 关闭看板</button>` : '<p style="color:var(--color-text-muted);font-size:0.85rem;">看板已关闭，分享链接已失效</p>'}
+        <button class="btn-delete-board" id="boardDeleteBtn">🗑️ 删除看板</button>
+      </div>
+    `;
+
+    document.getElementById('boardManageModalBackdrop').classList.add('open');
+
+    // 绑定事件
+    if (_openBoard.is_active) {
+      document.getElementById('boardCloseBtn').addEventListener('click', showCloseMigrationModal);
+    }
+    document.getElementById('boardDeleteBtn').addEventListener('click', deleteOpenBoard);
+  }
+
+  function hideManagePanel() {
+    document.getElementById('boardManageModalBackdrop').classList.remove('open');
+  }
+
+  /** 复制分享链接 */
+  window.BoardManager = { copyShareLink };
+
+  function copyShareLink() {
+    const input = document.getElementById('shareLinkInput');
+    if (!input) return;
+    input.select();
+    document.execCommand('copy');
+    const btn = document.getElementById('shareCopyBtn');
+    btn.textContent = '已复制 ✓';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '复制';
+      btn.classList.remove('copied');
+    }, 2000);
+  }
+
+  /** 显示关闭看板的任务迁移弹窗 */
+  function showCloseMigrationModal() {
+    const tasks = Store.getAll();
+    const list = document.getElementById('migrationTaskList');
+    const allCheck = document.getElementById('migrationSelectAll');
+    allCheck.checked = true;
+
+    const columnLabels = { todo: '待办', doing: '进行中', completed: '已完成' };
+    let html = '';
+    ['todo', 'doing', 'completed'].forEach(col => {
+      const colTasks = tasks.filter(t => t.column === col);
+      if (colTasks.length === 0) return;
+      html += `<div class="migration-column-label">${columnLabels[col]} (${colTasks.length})</div>`;
+      colTasks.forEach(t => {
+        html += `
+          <label class="migration-task-item">
+            <input type="checkbox" class="migration-check" data-task-id="${t.id}" checked>
+            <div class="migration-task-info">
+              <div class="migration-task-title">${escapeHtml(t.title)}</div>
+              <div class="migration-task-meta">${t.visitorName ? '来自: ' + escapeHtml(t.visitorName) : ''}</div>
+            </div>
+          </label>`;
+      });
+    });
+
+    if (!html) html = '<p style="padding:20px;text-align:center;color:var(--color-text-muted);">看板中没有任务</p>';
+    list.innerHTML = html;
+
+    // 全选/取消全选
+    allCheck.onchange = () => {
+      list.querySelectorAll('.migration-check').forEach(cb => { cb.checked = allCheck.checked; });
+    };
+
+    document.getElementById('boardManageModalBackdrop').classList.remove('open');
+    document.getElementById('boardCloseModalBackdrop').classList.add('open');
+  }
+
+  function hideCloseModal() {
+    document.getElementById('boardCloseModalBackdrop').classList.remove('open');
+  }
+
+  /** 确认关闭看板 */
+  async function confirmCloseBoard() {
+    if (!_openBoard) return;
+
+    const checks = document.querySelectorAll('#migrationTaskList .migration-check:checked');
+    const migrateIds = Array.from(checks).map(cb => cb.dataset.taskId);
+
+    try {
+      await ApiClient.post(`/api/boards/${_openBoard.id}/close`, { migrateTaskIds: migrateIds });
+      hideCloseModal();
+      // 刷新看板列表
+      await loadBoards();
+      initSwitcher();
+      // 切换回私有看板
+      const privateBoard = getPrivateBoard();
+      if (privateBoard) {
+        document.getElementById('boardSelect').value = privateBoard.id;
+        await switchBoard(privateBoard.id);
+      }
+    } catch (err) {
+      document.getElementById('boardCloseError').textContent = err.message;
+      document.getElementById('boardCloseError').style.display = '';
+    }
+  }
+
+  /** 删除开放看板 */
+  async function deleteOpenBoard() {
+    if (!_openBoard) return;
+    if (!confirm('确定要删除开放看板吗？所有任务将被永久删除，此操作不可撤销。')) return;
+
+    try {
+      await ApiClient.del(`/api/boards/${_openBoard.id}`);
+      hideManagePanel();
+      _openBoard = null;
+      await loadBoards();
+      initSwitcher();
+      // 切换回私有看板
+      const privateBoard = getPrivateBoard();
+      if (privateBoard) {
+        document.getElementById('boardSelect').value = privateBoard.id;
+        await switchBoard(privateBoard.id);
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  /** 设置事件 */
+  function setupEvents() {
+    // 看板切换
+    document.getElementById('boardSelect').addEventListener('change', async (e) => {
+      if (e.target.value === '__create_open__') {
+        // 创建开放看板
+        const board = await createOpenBoard();
+        if (!board) {
+          // 创建失败，恢复选择
+          const privateBoard = getPrivateBoard();
+          if (privateBoard) e.target.value = privateBoard.id;
+        }
+        return;
+      }
+      switchBoard(e.target.value);
+    });
+
+    // 管理按钮
+    document.getElementById('boardManageBtn').addEventListener('click', showManagePanel);
+
+    // 管理面板关闭
+    document.getElementById('boardManageCloseBtn').addEventListener('click', hideManagePanel);
+    document.getElementById('boardManageModalBackdrop').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) hideManagePanel();
+    });
+
+    // 关闭看板弹窗
+    document.getElementById('boardCloseCancelBtn').addEventListener('click', hideCloseModal);
+    document.getElementById('boardCloseConfirmBtn').addEventListener('click', confirmCloseBoard);
+    document.getElementById('boardCloseModalBackdrop').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) hideCloseModal();
+    });
+  }
+
+  return {
+    loadBoards, initSwitcher, switchBoard, getOpenBoard, getPrivateBoard,
+    createOpenBoard, showManagePanel, hideManagePanel,
+    copyShareLink, setupEvents
+  };
+})();
 const Beeper = (() => {
   let _ctx = null;
 
@@ -2355,6 +3384,9 @@ const Kanban = (() => {
   let _startElement = null;
   let _justDragged = false; // 防止拖拽结束后触发 click 事件
   let _quadrantMode = false; // 四象限视图开关
+  /** 已展开子任务列表的任务 ID（跨 re-render 保持） */
+  const _expandedTaskIds = new Set();
+  let _contextMenuTaskId = null;
 
   /** 渲染全部列 */
   function renderAll() {
@@ -2415,7 +3447,13 @@ const Kanban = (() => {
       card.addEventListener('dragover', (e) => onCardDragOver(e, card, taskId));
       card.addEventListener('dragleave', (e) => onCardDragLeave(e, card));
       card.addEventListener('drop', (e) => onCardDrop(e, card, taskId));
+
+      // 右键菜单
+      card.addEventListener('contextmenu', (e) => openCardContextMenu(e, taskId));
     });
+
+    // 绑定子任务卡片内事件
+    bindCardSubtaskEvents(cardsEl);
 
     updateColumnCount(colKey);
   }
@@ -2425,16 +3463,222 @@ const Kanban = (() => {
     const descHtml = task.description
       ? `<div class="card-desc" title="${escapeHtml(task.description)}">${escapeHtml(task.description)}</div>`
       : '';
+
+    // 访客名字标签
+    const visitorHtml = task.visitorName
+      ? `<div class="card-visitor" style="font-size:0.7rem;color:var(--color-text-muted);margin-top:2px;">👤 ${escapeHtml(task.visitorName)}</div>`
+      : '';
+
+    // 子任务进度条
+    const subtasks = task.subtasks || [];
+    let subtaskHtml = '';
+    if (subtasks.length > 0) {
+      const doneCount = subtasks.filter(st => st.done).length;
+      const pct = Math.round((doneCount / subtasks.length) * 100);
+      const expanded = _expandedTaskIds.has(task.id);
+      subtaskHtml = `
+        <div class="subtask-progress" data-task-id="${task.id}">
+          <div class="subtask-progress-bar">
+            <div class="subtask-progress-fill" style="width:${pct}%;background:${task.color};"></div>
+          </div>
+          <span class="subtask-progress-text">${doneCount}/${subtasks.length}</span>
+        </div>
+        <div class="subtask-card-list" style="display:${expanded ? '' : 'none'};">
+          ${subtasks.map(st => `
+            <label class="subtask-card-item${st.done ? ' done' : ''}" data-subtask-id="${st.id}">
+              <input type="checkbox" class="subtask-card-check" data-task-id="${task.id}" data-subtask-id="${st.id}" ${st.done ? 'checked' : ''}>
+              <span>${escapeHtml(st.title)}</span>
+            </label>
+          `).join('')}
+        </div>`;
+    }
+
     return `
       <div class="task-card" data-task-id="${task.id}" data-column="${task.column}">
         <div class="color-strip" style="background:${task.color};"></div>
         <div class="card-content">
           <div class="card-title" title="${escapeHtml(task.title)}">${escapeHtml(task.title)}</div>
           ${descHtml}
+          ${visitorHtml}
+          ${subtaskHtml}
         </div>
         <div class="focus-badge">🍅 聚焦中</div>
       </div>
     `;
+  }
+
+  /** 设置子任务列表展开/收起状态 */
+  function setTaskExpanded(taskId, expanded) {
+    if (expanded) _expandedTaskIds.add(taskId);
+    else _expandedTaskIds.delete(taskId);
+    document.querySelectorAll(`.task-card[data-task-id="${taskId}"] .subtask-card-list`).forEach(list => {
+      list.style.display = expanded ? '' : 'none';
+    });
+  }
+
+  function isTaskExpanded(taskId) {
+    return _expandedTaskIds.has(taskId);
+  }
+
+  /** 打开任务卡片右键菜单 */
+  function openCardContextMenu(e, taskId) {
+    e.preventDefault();
+    e.stopPropagation();
+    const task = Store.getById(taskId);
+    if (!task) return;
+
+    _contextMenuTaskId = taskId;
+    const menu = document.getElementById('cardContextMenu');
+    if (!menu) return;
+
+    const expandBtn = menu.querySelector('[data-action="toggle-expand"]');
+    const hasSubtasks = (task.subtasks || []).length > 0;
+    if (expandBtn) {
+      expandBtn.disabled = !hasSubtasks || Timer.isTaskLocked(taskId);
+      expandBtn.textContent = isTaskExpanded(taskId) ? '收起子任务' : '展开子任务';
+    }
+
+    const copyBtn = menu.querySelector('[data-action="copy"]');
+    if (copyBtn) {
+      // 公开模式允许复制（访客可创建）；锁定任务也可复制
+      copyBtn.disabled = false;
+    }
+
+    menu.classList.add('open');
+    menu.setAttribute('aria-hidden', 'false');
+
+    // 先显示再测量，避免跑出视口
+    const pad = 8;
+    let x = e.clientX;
+    let y = e.clientY;
+    const rect = menu.getBoundingClientRect();
+    if (x + rect.width > window.innerWidth - pad) x = window.innerWidth - rect.width - pad;
+    if (y + rect.height > window.innerHeight - pad) y = window.innerHeight - rect.height - pad;
+    if (x < pad) x = pad;
+    if (y < pad) y = pad;
+    menu.style.left = x + 'px';
+    menu.style.top = y + 'px';
+  }
+
+  function closeCardContextMenu() {
+    const menu = document.getElementById('cardContextMenu');
+    if (!menu) return;
+    menu.classList.remove('open');
+    menu.setAttribute('aria-hidden', 'true');
+    _contextMenuTaskId = null;
+  }
+
+  /** 复制任务（完整子任务，新 ID），插入在原任务后方 */
+  async function copyTask(taskId) {
+    const task = Store.getById(taskId);
+    if (!task) return;
+
+    const insertOrder = typeof task.order === 'number' ? task.order + 1 : Store.getByColumn(task.column).length;
+    const copiedSubtasks = (task.subtasks || []).map((st, i) => ({
+      id: crypto.randomUUID(),
+      title: st.title,
+      done: !!st.done,
+      order: typeof st.order === 'number' ? st.order : i
+    }));
+
+    const created = await Store.add({
+      title: task.title,
+      description: task.description || '',
+      color: task.color,
+      column: task.column,
+      quadrant: task.quadrant || 'q4',
+      order: insertOrder,
+      subtasks: copiedSubtasks
+    });
+
+    if (created && created.id !== taskId) {
+      // 创建后统一按目标位置重排，确保副本紧跟原任务且 sort_order 连续
+      await Store.move(created.id, task.column, insertOrder);
+      if (isTaskExpanded(taskId)) _expandedTaskIds.add(created.id);
+    }
+
+    renderAll();
+  }
+
+  /** 初始化右键菜单全局事件（只绑一次） */
+  function setupCardContextMenu() {
+    const menu = document.getElementById('cardContextMenu');
+    if (!menu || menu.dataset.bound === '1') return;
+    menu.dataset.bound = '1';
+
+    menu.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.ctx-item');
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+      const taskId = _contextMenuTaskId;
+      closeCardContextMenu();
+      if (!taskId) return;
+
+      if (action === 'toggle-expand') {
+        const task = Store.getById(taskId);
+        if (!task || !(task.subtasks || []).length) return;
+        setTaskExpanded(taskId, !isTaskExpanded(taskId));
+      } else if (action === 'copy') {
+        try {
+          await copyTask(taskId);
+        } catch (err) {
+          console.error('复制任务失败:', err);
+          alert(err.message || '复制任务失败');
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target)) closeCardContextMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCardContextMenu();
+    });
+    window.addEventListener('scroll', closeCardContextMenu, true);
+    window.addEventListener('resize', closeCardContextMenu);
+  }
+
+  /** 绑定卡片内子任务事件 */
+  function bindCardSubtaskEvents(container) {
+    // 进度条点击：展开/折叠子任务列表
+    container.querySelectorAll('.subtask-progress').forEach(bar => {
+      bar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const taskId = bar.dataset.taskId;
+        if (Timer.isTaskLocked(taskId)) return;
+        setTaskExpanded(taskId, !isTaskExpanded(taskId));
+      });
+    });
+
+    // Checkbox 勾选/取消
+    container.querySelectorAll('.subtask-card-check').forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const taskId = cb.dataset.taskId;
+        if (Timer.isTaskLocked(taskId)) return;
+        const subtaskId = cb.dataset.subtaskId;
+        const task = Store.getById(taskId);
+        if (!task || !task.subtasks) return;
+        const st = task.subtasks.find(s => s.id === subtaskId);
+        if (st) {
+          st.done = cb.checked;
+          Store.update(taskId, { subtasks: task.subtasks });
+          Kanban.renderAll();
+        }
+      });
+
+      // 阻止 checkbox 点击冒泡（避免打开编辑弹窗）
+      cb.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+    });
+
+    // 子任务标题点击也阻止冒泡（避免打开编辑弹窗）
+    container.querySelectorAll('.subtask-card-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+    });
   }
 
   /** 辅助：首字母大写 */
@@ -2468,9 +3712,14 @@ const Kanban = (() => {
     document.querySelectorAll('.quadrant-section').forEach(qs => qs.classList.remove('drag-over'));
   }
 
-  function onCardDragOver(e, card, taskId) {
+  function onCardDragOver(e, card, _taskId) {
     e.preventDefault();
+    e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
+    // 只保留当前卡片的插入指示线
+    document.querySelectorAll('.task-card.drop-before, .task-card.drop-after').forEach(c => {
+      if (c !== card) c.classList.remove('drop-before', 'drop-after');
+    });
     // 判断鼠标在卡片上半部分还是下半部分
     const rect = card.getBoundingClientRect();
     const midY = rect.top + rect.height / 2;
@@ -2488,24 +3737,18 @@ const Kanban = (() => {
 
   function onCardDrop(e, card, targetTaskId) {
     e.preventDefault();
+    e.stopPropagation(); // 阻止冒泡到列 drop（否则会被强制放到列末）
     card.classList.remove('drop-before', 'drop-after');
     const taskId = e.dataTransfer.getData('text/plain');
-    if (!taskId) return;
+    if (!taskId || taskId === targetTaskId) return;
     const task = Store.getById(taskId);
     if (!task || Timer.isTaskLocked(taskId)) return;
 
-    // Check if dropping within a quadrant section (inter-quadrant move)
     const targetQuadrant = card.closest('.quadrant-section')?.dataset.quadrant;
-    if (targetQuadrant && task.column === 'todo') {
-      Store.update(taskId, { quadrant: targetQuadrant, color: getQuadrantColor(targetQuadrant) });
-      renderAll();
-      return;
-    }
-
     const targetCol = card.closest('.kanban-column')?.dataset.column;
     if (!targetCol) return;
 
-    // 计算插入位置
+    // 计算插入位置（上半：目标前，下半：目标后）
     const targetTasks = Store.getByColumn(targetCol);
     let targetIndex = targetTasks.findIndex(t => t.id === targetTaskId);
     if (targetIndex === -1) targetIndex = targetTasks.length;
@@ -2514,19 +3757,38 @@ const Kanban = (() => {
     const midY = rect.top + rect.height / 2;
     if (e.clientY >= midY) targetIndex++;
 
-    // 如果目标位置在原任务之后且同列，需要调整
+    // 同列且拖到原位置之后时，排除自身后索引需回退
     if (task.column === targetCol) {
       const oldIndex = targetTasks.findIndex(t => t.id === taskId);
-      if (oldIndex < targetIndex) targetIndex--;
+      if (oldIndex !== -1 && oldIndex < targetIndex) targetIndex--;
+      // 位置未变：仅处理四象限切换
+      if (oldIndex === targetIndex) {
+        if (targetQuadrant && targetCol === 'todo' && task.quadrant !== targetQuadrant) {
+          Store.update(taskId, { quadrant: targetQuadrant, color: getQuadrantColor(targetQuadrant) })
+            .finally(() => renderAll());
+        }
+        return;
+      }
     }
 
-    Store.move(taskId, targetCol, Math.max(0, targetIndex));
-    renderAll();
+    const finalIndex = Math.max(0, targetIndex);
+    Promise.resolve(Store.move(taskId, targetCol, finalIndex))
+      .then(() => {
+        if (targetQuadrant && targetCol === 'todo') {
+          const t = Store.getById(taskId);
+          if (t && t.quadrant !== targetQuadrant) {
+            return Store.update(taskId, { quadrant: targetQuadrant, color: getQuadrantColor(targetQuadrant) });
+          }
+        }
+      })
+      .finally(() => renderAll());
   }
 
   // 列级别的 dragover / drop（用于拖到空列或列边缘）
   function setupColumnDropZones() {
     document.querySelectorAll('.kanban-column').forEach(col => {
+      if (col.dataset.dropBound === '1') return;
+      col.dataset.dropBound = '1';
       col.addEventListener('dragover', (e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -2541,6 +3803,9 @@ const Kanban = (() => {
       col.addEventListener('drop', (e) => {
         e.preventDefault();
         col.classList.remove('drag-over');
+        // 若落在具体卡片上，由卡片 handler 处理精确插入位置
+        if (e.target.closest && e.target.closest('.task-card')) return;
+
         const taskId = e.dataTransfer.getData('text/plain');
         if (!taskId) return;
         const task = Store.getById(taskId);
@@ -2549,8 +3814,10 @@ const Kanban = (() => {
         const targetCol = col.dataset.column;
         // 添加到目标列末尾
         const targetTasks = Store.getByColumn(targetCol);
-        Store.move(taskId, targetCol, targetTasks.length);
-        renderAll();
+        const endIndex = task.column === targetCol
+          ? Math.max(0, targetTasks.length - 1)
+          : targetTasks.length;
+        Store.move(taskId, targetCol, endIndex).finally(() => renderAll());
       });
     });
   }
@@ -2802,12 +4069,36 @@ const Kanban = (() => {
           const descHtml = t.description
             ? `<div class="card-desc" title="${escapeHtml(t.description)}">${escapeHtml(t.description)}</div>`
             : '';
+          // 子任务进度条
+          const subtasks = t.subtasks || [];
+          let subtaskHtml = '';
+          if (subtasks.length > 0) {
+            const doneCount = subtasks.filter(st => st.done).length;
+            const pct = Math.round((doneCount / subtasks.length) * 100);
+            const expanded = _expandedTaskIds.has(t.id);
+            subtaskHtml = `
+              <div class="subtask-progress" data-task-id="${t.id}">
+                <div class="subtask-progress-bar">
+                  <div class="subtask-progress-fill" style="width:${pct}%;background:${t.color};"></div>
+                </div>
+                <span class="subtask-progress-text">${doneCount}/${subtasks.length}</span>
+              </div>
+              <div class="subtask-card-list" style="display:${expanded ? '' : 'none'};">
+                ${subtasks.map(st => `
+                  <label class="subtask-card-item${st.done ? ' done' : ''}" data-subtask-id="${st.id}">
+                    <input type="checkbox" class="subtask-card-check" data-task-id="${t.id}" data-subtask-id="${st.id}" ${st.done ? 'checked' : ''}>
+                    <span>${escapeHtml(st.title)}</span>
+                  </label>
+                `).join('')}
+              </div>`;
+          }
           html += `
             <div class="task-card" data-task-id="${t.id}" data-column="${t.column}" data-quadrant="${t.quadrant || ''}">
               <div class="color-strip" style="background:${t.color};"></div>
               <div class="card-content">
                 <div class="card-title" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div>
                 ${descHtml}
+                ${subtaskHtml}
               </div>
               <div class="focus-badge">🍅 聚焦中</div>
             </div>`;
@@ -2859,12 +4150,20 @@ const Kanban = (() => {
       card.addEventListener('dragover', (e) => onCardDragOver(e, card, taskId));
       card.addEventListener('dragleave', (e) => onCardDragLeave(e, card));
       card.addEventListener('drop', (e) => onCardDrop(e, card, taskId));
+
+      // 右键菜单
+      card.addEventListener('contextmenu', (e) => openCardContextMenu(e, taskId));
     });
+
+    // 绑定子任务卡片内事件（四象限视图）
+    bindCardSubtaskEvents(cardsEl);
   }
 
   /** 为四象限区域绑定拖放事件（用于拖到空象限） */
   function setupQuadrantDropZones() {
     document.querySelectorAll('.quadrant-section').forEach(section => {
+      if (section.dataset.dropBound === '1') return;
+      section.dataset.dropBound = '1';
       section.addEventListener('dragover', (e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
@@ -2878,6 +4177,8 @@ const Kanban = (() => {
       section.addEventListener('drop', (e) => {
         e.preventDefault();
         section.classList.remove('drag-over');
+        // 落在具体卡片上时交给卡片 handler
+        if (e.target.closest && e.target.closest('.task-card')) return;
         const taskId = e.dataTransfer.getData('text/plain');
         if (!taskId) return;
         const task = Store.getById(taskId);
@@ -2891,7 +4192,10 @@ const Kanban = (() => {
     });
   }
 
-  return { renderAll, renderColumn, renderQuadrantView, toggleQuadrantView, isQuadrantMode, updateAllCounts, setupColumnDropZones, setupDocumentTouch };
+  return {
+    renderAll, renderColumn, renderQuadrantView, toggleQuadrantView, isQuadrantMode,
+    updateAllCounts, setupColumnDropZones, setupDocumentTouch, setupCardContextMenu
+  };
 })();
 
 // ============================================================
@@ -2901,6 +4205,10 @@ const Modal = (() => {
   /** 当前编辑的任务 ID（null 表示新建） */
   let _editingTaskId = null;
   let _selectedQuadrant = null;
+  /** 子任务临时编辑列表 */
+  let _subtasks = [];
+  /** 子任务拖拽状态 */
+  let _subtaskDragIdx = -1;
 
   /** 初始化四象限选择器 */
   function initQuadrantSelector(taskQuadrant, isTodoColumn) {
@@ -2967,14 +4275,17 @@ const Modal = (() => {
   function openCreate(columnKey) {
     _editingTaskId = null;
     _selectedQuadrant = null;
+    _subtasks = [];
     document.getElementById('taskModalTitle').textContent = '添加任务';
     document.getElementById('taskFormId').value = '';
     document.getElementById('taskFormColumn').value = columnKey;
     document.getElementById('taskFormTitle').value = '';
     document.getElementById('taskFormDesc').value = '';
     document.getElementById('deleteTaskBtn').style.display = 'none';
+    document.getElementById('subtaskInput').value = '';
     updateStatusSwitcher(columnKey, false);
     initQuadrantSelector(null, columnKey === 'todo');
+    renderSubtasks();
     document.getElementById('taskModalBackdrop').classList.add('open');
     document.getElementById('taskFormTitle').focus();
   }
@@ -2984,11 +4295,13 @@ const Modal = (() => {
     const task = Store.getById(taskId);
     if (!task) return;
     _editingTaskId = taskId;
+    _subtasks = (task.subtasks || []).map(st => ({ ...st })); // 深拷贝
     document.getElementById('taskModalTitle').textContent = '编辑任务';
     document.getElementById('taskFormId').value = task.id;
     document.getElementById('taskFormColumn').value = task.column;
     document.getElementById('taskFormTitle').value = task.title;
     document.getElementById('taskFormDesc').value = task.description || '';
+    document.getElementById('subtaskInput').value = '';
 
     // 删除按钮始终可见（若任务正被番茄钟锁定，确认时 executeDelete 会自动放弃会话）
     document.getElementById('deleteTaskBtn').style.display = '';
@@ -2996,13 +4309,145 @@ const Modal = (() => {
     const isLocked = Timer.isTaskLocked(taskId);
     updateStatusSwitcher(task.column, isLocked);
     initQuadrantSelector(task.quadrant, task.column === 'todo');
+    renderSubtasks();
     document.getElementById('taskModalBackdrop').classList.add('open');
+  }
+
+  // ---- 子任务管理 ----
+
+  /** 渲染子任务列表 */
+  function renderSubtasks() {
+    const listEl = document.getElementById('subtaskList');
+    if (!listEl) return;
+
+    if (_subtasks.length === 0) {
+      listEl.innerHTML = '<div class="subtask-empty">暂无子任务</div>';
+      return;
+    }
+
+    listEl.innerHTML = _subtasks.map((st, idx) => `
+      <div class="subtask-item${st.done ? ' done' : ''}" draggable="true" data-subtask-idx="${idx}">
+        <span class="subtask-drag-handle" title="拖拽排序">⠿</span>
+        <input type="checkbox" class="subtask-checkbox" data-idx="${idx}" ${st.done ? 'checked' : ''}>
+        <span class="subtask-item-title" data-idx="${idx}" title="${escapeHtml(st.title)}">${escapeHtml(st.title)}</span>
+        <button type="button" class="subtask-delete-btn" data-idx="${idx}" title="删除子任务">&times;</button>
+      </div>
+    `).join('');
+
+    // 绑定事件
+    bindSubtaskEvents(listEl);
+  }
+
+  /** 绑定子任务列表事件 */
+  function bindSubtaskEvents(listEl) {
+    // Checkbox 切换
+    listEl.querySelectorAll('.subtask-checkbox').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const idx = parseInt(cb.dataset.idx);
+        if (!isNaN(idx) && _subtasks[idx]) {
+          _subtasks[idx].done = cb.checked;
+          renderSubtasks();
+        }
+      });
+    });
+
+    // 删除按钮
+    listEl.querySelectorAll('.subtask-delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.idx);
+        if (!isNaN(idx)) {
+          _subtasks.splice(idx, 1);
+          renderSubtasks();
+        }
+      });
+    });
+
+    // 双击编辑标题
+    listEl.querySelectorAll('.subtask-item-title').forEach(span => {
+      span.addEventListener('dblclick', () => {
+        const idx = parseInt(span.dataset.idx);
+        if (isNaN(idx) || !_subtasks[idx]) return;
+        const oldTitle = _subtasks[idx].title;
+        span.innerHTML = `<input type="text" class="subtask-edit-input" value="${escapeHtml(oldTitle)}" data-idx="${idx}">`;
+        const input = span.querySelector('input');
+        input.focus();
+        input.select();
+        input.addEventListener('blur', () => finishSubtaskEdit(input, idx, oldTitle));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+          if (e.key === 'Escape') { _subtasks[idx].title = oldTitle; renderSubtasks(); }
+        });
+      });
+    });
+
+    // 拖拽排序
+    listEl.querySelectorAll('.subtask-item').forEach(item => {
+      item.addEventListener('dragstart', (e) => {
+        _subtaskDragIdx = parseInt(item.dataset.subtaskIdx);
+        item.classList.add('subtask-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      item.addEventListener('dragend', (e) => {
+        item.classList.remove('subtask-dragging');
+        listEl.querySelectorAll('.subtask-item').forEach(el => el.classList.remove('subtask-drag-over'));
+        _subtaskDragIdx = -1;
+      });
+      item.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        const targetIdx = parseInt(item.dataset.subtaskIdx);
+        if (targetIdx !== _subtaskDragIdx) {
+          listEl.querySelectorAll('.subtask-item').forEach(el => el.classList.remove('subtask-drag-over'));
+          item.classList.add('subtask-drag-over');
+        }
+      });
+      item.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const targetIdx = parseInt(item.dataset.subtaskIdx);
+        if (_subtaskDragIdx >= 0 && targetIdx !== _subtaskDragIdx) {
+          const [moved] = _subtasks.splice(_subtaskDragIdx, 1);
+          _subtasks.splice(targetIdx, 0, moved);
+          // 重新分配 order
+          _subtasks.forEach((st, i) => { st.order = i; });
+          renderSubtasks();
+        }
+        _subtaskDragIdx = -1;
+      });
+    });
+  }
+
+  /** 完成子任务内联编辑 */
+  function finishSubtaskEdit(input, idx, oldTitle) {
+    const title = input.value.trim();
+    if (title && _subtasks[idx]) {
+      _subtasks[idx].title = title;
+    } else if (!title) {
+      _subtasks[idx].title = oldTitle;
+    }
+    renderSubtasks();
+  }
+
+  /** 添加子任务 */
+  function addSubtask() {
+    const input = document.getElementById('subtaskInput');
+    const title = input.value.trim();
+    if (!title) return;
+    _subtasks.push({
+      id: crypto.randomUUID(),
+      title: title,
+      done: false,
+      order: _subtasks.length
+    });
+    input.value = '';
+    renderSubtasks();
+    input.focus();
   }
 
   /** 关闭任务模态框 */
   function closeTask() {
     document.getElementById('taskModalBackdrop').classList.remove('open');
     _editingTaskId = null;
+    _subtasks = [];
   }
 
   /** 保存任务（新建或编辑） */
@@ -3022,7 +4467,8 @@ const Modal = (() => {
         title: title,
         description: desc,
         color: getQuadrantColor(_selectedQuadrant),
-        quadrant: _selectedQuadrant
+        quadrant: _selectedQuadrant,
+        subtasks: _subtasks
       });
     } else {
       // 新建任务
@@ -3034,7 +4480,8 @@ const Modal = (() => {
         column: columnKey,
         order: 0,
         createdAt: new Date().toISOString(),
-        quadrant: _selectedQuadrant
+        quadrant: _selectedQuadrant,
+        subtasks: _subtasks
       });
     }
 
@@ -3102,7 +4549,7 @@ const Modal = (() => {
     });
   }
 
-  return { setupQuadrantEvents, setupStatusSwitcherEvents, openCreate, openEdit, closeTask, save, confirmDelete, executeDelete, closeDelete, switchColumn, updateStatusSwitcher };
+  return { setupQuadrantEvents, setupStatusSwitcherEvents, openCreate, openEdit, closeTask, save, confirmDelete, executeDelete, closeDelete, switchColumn, updateStatusSwitcher, addSubtask };
 })();
 
 // ============================================================
@@ -3152,25 +4599,44 @@ function switchMobileColumn(colKey) {
 
 /** 登录成功后：检查数据迁移 → 切换到服务器模式 */
 async function onLoginSuccess() {
+  // 加载看板列表
+  await BoardManager.loadBoards();
+  BoardManager.initSwitcher();
+
   // 检查 localStorage 中是否有旧数据
   const raw = localStorage.getItem(STORAGE_KEY);
   const localTasks = raw ? JSON.parse(raw) : [];
   if (localTasks.length > 0) {
-    // 弹出迁移对话框（Task 9 实现）
+    // 弹出迁移对话框
     if (typeof MigrationUI !== 'undefined') {
       MigrationUI.show(localTasks);
     } else {
       // 无 MigrationUI 时直接导入
+      const privateBoard = BoardManager.getPrivateBoard();
       try {
-        await ApiClient.post('/api/tasks/import', { tasks: localTasks });
+        await ApiClient.post('/api/tasks/import', {
+          tasks: localTasks,
+          board_id: privateBoard ? privateBoard.id : undefined
+        });
         localStorage.removeItem(STORAGE_KEY);
       } catch (_e) { /* 静默失败 */ }
-      await Store.loadFromServer();
+      if (privateBoard) {
+        Store.setCurrentBoardId(privateBoard.id);
+        await Store.loadFromServer(privateBoard.id);
+      } else {
+        await Store.loadFromServer();
+      }
       Kanban.renderAll();
       if (typeof renderTimerTaskList === 'function') renderTimerTaskList();
     }
   } else {
-    await Store.loadFromServer();
+    const privateBoard = BoardManager.getPrivateBoard();
+    if (privateBoard) {
+      Store.setCurrentBoardId(privateBoard.id);
+      await Store.loadFromServer(privateBoard.id);
+    } else {
+      await Store.loadFromServer();
+    }
     Kanban.renderAll();
     if (typeof renderTimerTaskList === 'function') renderTimerTaskList();
   }
@@ -3181,8 +4647,53 @@ async function onLoginSuccess() {
 async function onLogout() {
   Sync.disconnect();
   Store.init();
+  document.getElementById('boardSwitcher').style.display = 'none';
   Kanban.renderAll();
   if (typeof renderTimerTaskList === 'function') renderTimerTaskList();
+}
+
+// ============================================================
+// 应用初始化 (App)
+// ============================================================
+// ============================================================
+// 公开看板页面处理
+// ============================================================
+
+/** 检测是否在公开看板页面 */
+function getPublicShareToken() {
+  const match = window.location.pathname.match(/^\/board\/([a-zA-Z0-9]+)/);
+  return match ? match[1] : null;
+}
+
+/** 设置访客名字 */
+function setupVisitorName() {
+  const savedName = localStorage.getItem('kanban-visitor-name');
+  if (savedName) {
+    ApiClient.setVisitorName(savedName);
+    document.getElementById('visitorBarName').textContent = savedName;
+    return true;
+  }
+  return false;
+}
+
+function showVisitorModal() {
+  document.getElementById('visitorNameInput').value = localStorage.getItem('kanban-visitor-name') || '';
+  document.getElementById('visitorError').style.display = 'none';
+  document.getElementById('visitorModalBackdrop').classList.add('open');
+  document.getElementById('visitorNameInput').focus();
+}
+
+function hideVisitorModal() {
+  document.getElementById('visitorModalBackdrop').classList.remove('open');
+}
+
+/** 显示公开看板加载错误 */
+function showPublicError(msg) {
+  // 隐藏看板列，显示错误信息
+  document.getElementById('kanbanBoard').innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--color-text-muted);grid-column:1/-1;">
+    <p style="font-size:1.2rem;margin-bottom:12px;">❌ ${msg}</p>
+    <p style="font-size:0.85rem;">请检查链接是否正确，或联系看板创建者确认看板是否仍然有效。</p>
+  </div>`;
 }
 
 // ============================================================
@@ -3198,17 +4709,102 @@ async function onLogout() {
   MigrationUI.setupEvents();
   Modal.setupQuadrantEvents();
   Modal.setupStatusSwitcherEvents();
+  BoardManager.setupEvents();
 
-  // 2. 尝试从 token 恢复登录状态
-  const isLoggedIn = await AuthUI.init();
+  // 子任务输入框事件
+  const subtaskInput = document.getElementById('subtaskInput');
+  if (subtaskInput) {
+    subtaskInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); Modal.addSubtask(); }
+    });
+  }
+  const addSubtaskBtn = document.getElementById('addSubtaskBtn');
+  if (addSubtaskBtn) {
+    addSubtaskBtn.addEventListener('click', () => Modal.addSubtask());
+  }
 
-  if (isLoggedIn) {
-    // 已登录：从服务器加载任务
-    await Store.loadFromServer();
-    Sync.connect();
+  // 访客名字设置
+  document.getElementById('visitorForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('visitorNameInput').value.trim();
+    if (!name) {
+      document.getElementById('visitorError').textContent = '名字不能为空';
+      document.getElementById('visitorError').style.display = '';
+      return;
+    }
+    localStorage.setItem('kanban-visitor-name', name);
+    ApiClient.setVisitorName(name);
+    document.getElementById('visitorBarName').textContent = name;
+    hideVisitorModal();
+
+    // 加载公开看板（先加载，再设 basePath 给后续 CRUD）
+    const shareToken = getPublicShareToken();
+    if (shareToken) {
+      const result = await Store.loadPublicBoard(shareToken);
+      if (result.error) {
+        showPublicError(result.error);
+        return;
+      }
+      ApiClient.setBasePath(`/api/public/board/${shareToken}`);
+      Kanban.renderAll();
+      Kanban.setupColumnDropZones();
+      if (typeof Kanban.setupDocumentTouch === 'function') Kanban.setupDocumentTouch();
+      if (typeof Kanban.setupCardContextMenu === 'function') Kanban.setupCardContextMenu();
+      renderTimerTaskList();
+      Sync.connectPublic(shareToken);
+    }
+  });
+
+  // 切换名字按钮
+  document.getElementById('visitorChangeNameBtn').addEventListener('click', () => {
+    showVisitorModal();
+  });
+
+  // 2. 检测是否为公开看板页面
+  const shareToken = getPublicShareToken();
+  let _isPublicPage = false;
+
+  if (shareToken) {
+    // === 公开看板页面 ===
+    _isPublicPage = true;
+    // 隐藏登录相关 UI
+    document.getElementById('authArea').style.display = 'none';
+    document.getElementById('headerLoginBtn').style.display = 'none';
+    document.getElementById('boardSwitcher').style.display = 'none';
+    document.getElementById('visitorBar').style.display = 'flex';
+    // 隐藏删除按钮
+    document.getElementById('deleteTaskBtn').style.display = 'none';
+
+    if (setupVisitorName()) {
+      // 已设置名字，直接加载看板（先加载，再设 basePath 给后续 CRUD）
+      const result = await Store.loadPublicBoard(shareToken);
+      if (result.error) {
+        showPublicError(result.error);
+      } else {
+        ApiClient.setBasePath(`/api/public/board/${shareToken}`);
+      }
+    } else {
+      // 需要先设置名字
+      setTimeout(() => showVisitorModal(), 500);
+    }
   } else {
-    // 未登录：从 localStorage 加载
-    Store.init();
+    // === 私有看板页面（正常登录/未登录流程）===
+    const isLoggedIn = await AuthUI.init();
+
+    if (isLoggedIn) {
+      // 已登录：加载看板列表并初始化
+      await BoardManager.loadBoards();
+      BoardManager.initSwitcher();
+      // 默认加载私有看板
+      const privateBoard = BoardManager.getPrivateBoard();
+      const currentId = privateBoard ? privateBoard.id : null;
+      Store.setCurrentBoardId(currentId);
+      await Store.loadFromServer(currentId);
+      Sync.connect();
+    } else {
+      // 未登录：从 localStorage 加载
+      Store.init();
+    }
   }
 
   // 3. 清理过期的已完成任务（7 天前）
@@ -3218,6 +4814,7 @@ async function onLogout() {
   Kanban.renderAll();
   Kanban.setupColumnDropZones();
   if (typeof Kanban.setupDocumentTouch === 'function') Kanban.setupDocumentTouch();
+  if (typeof Kanban.setupCardContextMenu === 'function') Kanban.setupCardContextMenu();
 
   // 5. 渲染计时面板任务列表
   renderTimerTaskList();
@@ -3225,14 +4822,22 @@ async function onLogout() {
   // 6. 更新计时器 UI（确保加载后状态干净）
   Timer.updateUI();
 
+  // 公开页面：连接 SSE（render 之后）
+  if (_isPublicPage && setupVisitorName()) {
+    Sync.connectPublic(shareToken);
+  }
+
   // ---- 事件绑定 ----
 
-  // 列"添加任务"按钮
-  document.querySelectorAll('.column-add-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      Modal.openCreate(btn.dataset.column);
+  // 如果看板加载失败（kanbanBoard 已被错误页面替换），跳过后续绑定
+  const addBtns = document.querySelectorAll('.column-add-btn');
+  if (addBtns.length > 0) {
+    addBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        Modal.openCreate(btn.dataset.column);
+      });
     });
-  });
+  }
 
   // 任务表单提交
   document.getElementById('taskForm').addEventListener('submit', (e) => {
@@ -3258,6 +4863,11 @@ async function onLogout() {
     if (e.target === e.currentTarget) Modal.closeDelete();
   });
 
+  // 访客名字模态框遮罩
+  document.getElementById('visitorModalBackdrop').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) hideVisitorModal();
+  });
+
   // Escape 关闭模态框
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -3267,6 +4877,12 @@ async function onLogout() {
         Modal.closeDelete();
       } else if (document.getElementById('authModalBackdrop').classList.contains('open')) {
         AuthUI.hide();
+      } else if (document.getElementById('boardManageModalBackdrop').classList.contains('open')) {
+        BoardManager.hideManagePanel();
+      } else if (document.getElementById('boardCloseModalBackdrop').classList.contains('open')) {
+        document.getElementById('boardCloseModalBackdrop').classList.remove('open');
+      } else if (document.getElementById('visitorModalBackdrop').classList.contains('open')) {
+        hideVisitorModal();
       } else if (document.getElementById('timerPanel').classList.contains('open')) {
         closeTimerPanel();
       }
@@ -3336,5 +4952,8 @@ async function onLogout() {
 })();
 
 </script>
+<div style="text-align:center;padding:12px 0;font-size:0.8em;">
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" style="color:#999;text-decoration:none;">鲁ICP备2026029618号</a>
+</div>
 </body>
 </html>
